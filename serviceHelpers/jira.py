@@ -31,6 +31,13 @@ class Jira:
         }
         self.logger = LO
 
+    def fetch_whoami(self) -> ResponseBlock:
+        "runs the myself endpoint"
+        url = f"https://{self.host}/rest/api/3/myself"
+        results = _get_and_validate(url, self.headers)
+        return results
+
+
     def fetch_jira_ticket(self, key: str) -> JiraTicket:
         "Takes a jira key or ID and gets the returned issue"
         url = f"https://{self.host}/rest/api/2/issue/{key}"
@@ -60,7 +67,7 @@ class Jira:
 
         r = _get_and_validate(url, self.headers)
         if not r:
-            self.logger.error("Couldn't fetch results because %s", r.err)
+            self.logger.error("Couldn't fetch results because %s", r.error)
         found_tickets = r.content.get("issues", [])
         tickets_dict = {}
         for ticket in found_tickets:
