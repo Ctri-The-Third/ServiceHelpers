@@ -5,9 +5,11 @@ auth branching, file round-trips and pagination logic can be exercised
 deterministically. Anything that genuinely requires Google's servers lives in
 test_gmail_live.py.
 
-Tests marked with @pytest.mark.buggy assert the *intended* behaviour of
-serviceHelpers/gmail.py rather than what the module currently does. They fail
-against current source and are expected to pass once the noted defect is fixed.
+Tests marked with @pytest.mark.xfail(strict=True) assert the *intended*
+behaviour of serviceHelpers/gmail.py rather than what the module currently
+does. They are expected to fail against current source and to start passing
+once the noted defect is fixed — at which point strict xfail turns that into a
+loud failure telling us to drop the marker.
 """
 
 import json
@@ -116,7 +118,9 @@ def test_load_pickled_credentials_raises_invalid_credentials_for_an_expired_toke
         load_pickled_credentials(str(token_path))
 
 
-@pytest.mark.buggy
+@pytest.mark.xfail(
+    strict=True, reason="load_token() discards the credentials it loads"
+)
 def test_load_token_returns_the_loaded_credentials(tmp_path, real_credentials):
     """load_token is documented to return a Credentials object.
 
@@ -133,7 +137,9 @@ def test_load_token_returns_the_loaded_credentials(tmp_path, real_credentials):
     assert creds.refresh_token == real_credentials.refresh_token
 
 
-@pytest.mark.buggy
+@pytest.mark.xfail(
+    strict=True, reason="InvalidCredentialsException derives from BaseException"
+)
 def test_invalid_credentials_exception_is_catchable_as_an_exception():
     """InvalidCredentialsException must derive from Exception.
 
@@ -165,12 +171,13 @@ def test_init_builds_a_service_from_the_supplied_token(real_credentials, no_buil
     assert no_build[0]["kwargs"]["credentials"] is real_credentials
 
 
-@pytest.mark.buggy
+@pytest.mark.xfail(
+    strict=True, reason="blocked by load_token() returning None"
+)
 def test_init_accepts_a_token_file_path(no_build, tmp_path, real_credentials):
     """Gmail(token_file_path=...) is a supported entry point in the docstring.
 
-    Blocked by load_token() returning None; see the matching @pytest.mark.buggy
-    test above.
+    Blocked by load_token() returning None; see the matching xfail test above.
     """
     token_path = tmp_path / "oauth_token.secret"
     save_token(real_credentials, str(token_path))
@@ -260,38 +267,16 @@ def test_make_new_token_from_refresh_bits_uses_the_google_token_uri_by_default(
     assert creds.token_uri == "https://oauth2.googleapis.com/token"
 
 
-def test_make_new_token_returns_none_when_the_secrets_file_is_missing(tmp_path):
-    """A missing client secrets file is logged and swallowed, returning None."""
-    missing = tmp_path / "no_secrets.secret"
-
-    assert make_new_token(str(missing)) is None
-
-
-def test_make_new_token_from_refresh_bits_accepts_a_dict_client_secret(monkeypatch):
-    """client_secret may be a str or a dict; a dict is serialised before use."""
-    monkeypatch.setattr(gmail_module, "Request", type("FakeRequest", (), {}))
-    monkeypatch.setattr(Credentials, "refresh", lambda self, request: None)
-
-    creds = make_new_token_from_refresh_bits(
-        "mock-refresh-token",
-        "mock-client-id",
-        {"client_secret": "mock-client-secret"},
-    )
-
-    assert creds.client_secret == '{"client_secret": "mock-client-secret"}'
-
-
-def test_make_new_token_from_refresh_bits_uses_the_google_token_uri_by_default(
-    monkeypatch,
+def test_make_new_token_returns_none_when_the_secrets_file_is_missing(
+    tmp_path, no_gmail_env
 ):
-    monkeypatch.setattr(gmail_module, "Request", type("FakeRequest", (), {}))
-    monkeypatch.setattr(Credentials, "refresh", lambda self, request: None)
+    """A missing client secrets file is logged and swallowed, returning None.
 
-    creds = make_new_token_from_refresh_bits(
-        "mock-refresh-token", "mock-client-id", "mock-client-secret"
-    )
-
-    assert creds.token_uri == "https://oauth2.googleapis.com/token"
+    The ambient GMAIL_* credentials are cleared first (via the no_gmail_env
+    fixture): this test is about the missing file, and must not pass or fail
+    depending on what happens to be configured in the environment.
+    """
+    assert make_new_token(str(tmp_path / "no_secrets.secret")) is None
 
 
 # --- make_new_credentials_by_paste (headless auth flow) ---------------------
@@ -450,6 +435,30 @@ def test_list_threads_matching_query_follows_pagination_tokens(no_build):
     assert [t["id"] for t in threads] == ["t1", "t2", "t3"]
     page_tokens = [c["pageToken"] for c in captured.threads_resource.calls]
     assert page_tokens == [None, "page-2", "page-3"]
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="only the first page is guarded against a missing 'threads' key",
+)
+def test_list_threads_matching_query_survives_a_later_page_with_no_threads_key(
+    no_build,
+):
+    """A page with no 'threads' key must not lose the pages already collected.
+
+    gmail.py guards the first response with `if "threads" in response` but then
+    does `threads.extend(response["threads"])` unconditionally inside the
+    pagination loop, so a later page without the key raises KeyError. The broad
+    `except Exception` swallows it, prints a traceback and returns None — every
+    thread found so far is thrown away.
+    """
+    pages = [
+        {"threads": [{"id": "t1"}], "nextPageToken": "page-2"},
+        {},
+    ]
+    helper, _captured = _helper_with_pages(pages, no_build)
+
+    assert helper.list_threads_matching_query() == [{"id": "t1"}]
 
 
 def test_list_threads_matching_query_swallows_errors_and_returns_none(no_build):
