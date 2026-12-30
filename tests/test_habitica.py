@@ -57,8 +57,19 @@ def test_complete_daily_bad_id(client):
 
 
 def test_fetch_dailies_and_complete_the_first(client):
-    r = client.fetch_habitica_dailies()
+    r = client.fetch_habitica_dailies(TODAY)
+    assert isinstance(r, ResponseBlock)
+    assert r
+    dailies = r.content
+    assert(dailies)
+    for daily in dailies:
+        if daily.get("completed") == False:
+            r = client.complete_daily(daily["id"])
+            assert r 
+            assert "success" in r.content
+            assert r.content["success"]
 
+    
 
 def test_fetch_tags(client):
     r = client.fetch_habitica_tags()

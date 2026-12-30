@@ -107,7 +107,7 @@ class Gmail:
 
 
 def load_token(file_path=None) -> Credentials:
-    load_pickled_credentials(file_path)
+    return load_pickled_credentials(file_path)
 
 
 def load_pickled_credentials(file_path=None) -> Credentials:
@@ -137,7 +137,11 @@ def make_new_credentials(
     client_secrets_str: str, redirect_uri="https://127.0.0.1/"
 ) -> Credentials:
     if isinstance(client_secrets_str, str):
-        client_secrets_json = json.loads(client_secrets_str)
+        try:
+            client_secrets_json = json.loads(client_secrets_str)
+        except json.JSONDecodeError as err:
+            logging.error("Couldn't decode provided string when making new gmail credentials")
+            
     elif isinstance(client_secrets_str, dict):
         client_secrets_json = client_secrets_str
 
@@ -181,8 +185,20 @@ def make_new_credentials_by_paste(
 def make_new_token(
     client_secrets_file: str, redirect_uri="https://127.0.0.1/"
 ) -> Credentials:
-    "builds new token and dumps it to file, then returns"
+    "builds new token and dumps it to file, then returns. Attempts to fetch from `GmailClientSecret` env var first."
+    client_secrets_str = None 
+    try: 
+        secrets = os.environ.get("GmailClientSecret", None)
+        if secrets and isinstance(secrets,str):
+            client_secrets_str = secrets
+    except:
+        pass 
+    if client_secrets_str:
+        return make_new_credentials(client_secrets_str, redirect_uri)
+
+
     try:
+        
         with open(client_secrets_file, "r", encoding="UTF-8") as f:
             client_secrets_str = f.read()
     except FileNotFoundError as err:
@@ -235,7 +251,7 @@ def extract_clientid_clientsecret_from_secretjson(secret_json: str) -> tuple:
     return (data["installed"]["client_id"], data["installed"]["client_secret"])
 
 
-class InvalidCredentialsException(BaseException):
+class InvalidCredentialsException(Exception):
     "Exception raised when credentials are invalid/ expired"
 
 

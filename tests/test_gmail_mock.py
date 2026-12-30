@@ -118,9 +118,7 @@ def test_load_pickled_credentials_raises_invalid_credentials_for_an_expired_toke
         load_pickled_credentials(str(token_path))
 
 
-@pytest.mark.xfail(
-    strict=True, reason="load_token() discards the credentials it loads"
-)
+
 def test_load_token_returns_the_loaded_credentials(tmp_path, real_credentials):
     """load_token is documented to return a Credentials object.
 

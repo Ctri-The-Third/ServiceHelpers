@@ -25,6 +25,7 @@ GMAIL_ENV_VARS = (
     "GMAIL_CLIENT_SECRET",
     "GMAIL_SECRET_JSON",
     "TEST_EMAIL",
+    "GmailClientSecret"
 )
 
 
