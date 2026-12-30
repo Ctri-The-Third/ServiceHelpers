@@ -2,7 +2,7 @@
 
 Every test here that touches Google is marked ``live`` and skips unless the
 credentials are configured. The variable names are the single set defined in
-tests/conftest.py:
+tests/gmail/conftest.py:
 
     GMAIL_REFRESH_TOKEN   the OAuth2 refresh token for the test mailbox
     GMAIL_CLIENT_ID        client id of the installed app
@@ -44,7 +44,7 @@ def env(gmail_env):
     if not gmail_env.complete:
         pytest.skip(
             "GMAIL_REFRESH_TOKEN plus GMAIL_CLIENT_ID/GMAIL_CLIENT_SECRET "
-            "(or GMAIL_SECRET_JSON) must be set — see tests/conftest.py"
+            "(or GMAIL_SECRET_JSON) must be set — see tests/gmail/conftest.py"
         )
     return gmail_env
 

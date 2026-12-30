@@ -4,7 +4,7 @@ No credentials or network are required — `requests.post`/`requests.get` are
 monkeypatched at the module boundary. Live coverage lives in
 tests/test_slack_live.py and needs:
 
-    SLACK_TOKEN_TEST, SLACK_TEST_CHANNEL_ID   (see tests/conftest.py)
+    SLACK_TOKEN_TEST, SLACK_TEST_CHANNEL_ID   (see tests/slack/conftest.py)
 
 Run with:  pytest tests/test_slack_mock.py -m "not live and not interactive"
 

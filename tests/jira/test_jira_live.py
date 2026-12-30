@@ -1,6 +1,6 @@
 """Live tests for serviceHelpers.jira — real credentials, real network.
 
-Required environment variables (see tests/conftest.py):
+Required environment variables (see tests/jira/conftest.py):
 
     JIRA_HOST_1                    jira instance host, e.g. "instance.atlassian.net"
     JIRA_KEY_1                     API key / bearer token for the instance

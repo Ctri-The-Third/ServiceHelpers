@@ -1,6 +1,6 @@
 """Live tests for serviceHelpers.slack — real token, real network.
 
-Required environment variables (see tests/conftest.py):
+Required environment variables (see tests/slack/conftest.py):
 
     SLACK_TOKEN_TEST          bot/oauth token used by the test suite
     SLACK_TEST_CHANNEL_ID     channel the live tests post into

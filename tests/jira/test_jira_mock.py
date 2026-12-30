@@ -3,7 +3,7 @@
 No credentials or network are required — `requests.get` is monkeypatched at
 the module boundary. Live coverage lives in tests/test_jira_live.py and needs:
 
-    JIRA_HOST_1, JIRA_KEY_1   (see tests/conftest.py)
+    JIRA_HOST_1, JIRA_KEY_1   (see tests/jira/conftest.py)
 
 Run with:  pytest tests/test_jira_mock.py -m "not live and not interactive"
 
