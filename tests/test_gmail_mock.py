@@ -135,9 +135,6 @@ def test_load_token_returns_the_loaded_credentials(tmp_path, real_credentials):
     assert creds.refresh_token == real_credentials.refresh_token
 
 
-@pytest.mark.xfail(
-    strict=True, reason="InvalidCredentialsException derives from BaseException"
-)
 def test_invalid_credentials_exception_is_catchable_as_an_exception():
     """InvalidCredentialsException must derive from Exception.
 
@@ -169,9 +166,6 @@ def test_init_builds_a_service_from_the_supplied_token(real_credentials, no_buil
     assert no_build[0]["kwargs"]["credentials"] is real_credentials
 
 
-@pytest.mark.xfail(
-    strict=True, reason="blocked by load_token() returning None"
-)
 def test_init_accepts_a_token_file_path(no_build, tmp_path, real_credentials):
     """Gmail(token_file_path=...) is a supported entry point in the docstring.
 
