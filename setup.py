@@ -9,8 +9,8 @@ README = (HERE / "README.md").read_text()
 packages = setuptools.find_packages()
 
 setup(
-    name="hex-helpers",
-    version="5.0.0",
+    name="CtrisServiceHelpers",
+    version="4.2.0",
     description="A series of light helpers for `freshdesk`,`gmail`,`habitica`,`hue lights`,`jira`,`slack`,`trello`",
     long_description=README,
     long_description_content_type="text/markdown",

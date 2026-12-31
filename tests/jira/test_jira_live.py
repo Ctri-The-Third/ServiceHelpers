@@ -7,7 +7,7 @@ Required environment variables (see tests/jira/conftest.py):
     JIRA_TEST_TICKET_KEY           a ticket key that exists on the test instance
     JIRA_TEST_WORKLOG_TICKET_KEY   a key with worklogs, for the worklog tests
 
-Run with:  pytest tests/test_jira_live.py -m live
+Run with:  pytest tests/jira/test_jira_live.py -m live
 
 The whole file skips cleanly when the credentials are absent; individual tests
 skip when their ticket-key variable is not set. The old tests/test_jira.py
@@ -37,18 +37,6 @@ def jira_client(jira_env_or_skip) -> Jira:
     client = Jira(details)
     assert client.host == jira_env_or_skip.host
     return client
-
-
-FETCH_JIRA_TICKET_BUG = (
-    "serviceHelpers/jira.py fetch_jira_ticket passes the ResponseBlock itself "
-    "to JiraTicket.from_dict -> TypeError; the helper cannot fetch a single "
-    "ticket until it unwraps `results.content` (see tests/test_jira_mock.py)"
-)
-
-FETCH_WORKLOGS_BUG = (
-    "serviceHelpers/jira.py fetch_worklogs_for_jira_ticket calls "
-    "_request_and_validate, which is not defined -> NameError at call time"
-)
 
 
 def test_fetch_jira_ticket_live(jira_client, jira_env_or_skip):

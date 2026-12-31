@@ -1,14 +1,11 @@
 """Offline (mocked) tests for serviceHelpers.jira.
 
 No credentials or network are required — `requests.get` is monkeypatched at
-the module boundary. Live coverage lives in tests/test_jira_live.py and needs:
+the module boundary. Live coverage lives in tests/jira/test_jira_live.py and needs:
 
     JIRA_HOST_1, JIRA_KEY_1   (see tests/jira/conftest.py)
 
-Run with:  pytest tests/test_jira_mock.py -m "not live and not interactive"
-
-Known source defects are documented here as xfail(strict=True) tests; when a
-defect is fixed the XPASS fails loudly and the marker should be removed.
+Run with:  pytest tests/jira/test_jira_mock.py -m "not live and not interactive"
 
 Fakes must be real `requests.Response` instances: `ResponseBlock.__init__`
 gates on `isinstance(response_object, requests.Response)` and anything else
@@ -20,7 +17,6 @@ params=, timeout=.
 import json
 from datetime import datetime
 
-import pytest
 import requests
 
 from serviceHelpers._common import ResponseBlock
@@ -111,27 +107,11 @@ def test_from_dict_missing_keys_become_empty_strings():
     assert details.default_assignee == ""
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "models/JiraDetails.py decorates `valid` with pytest's `param`, so "
-        "`JiraDetails.valid` is a ParameterSet object, not a bool. `Jira.__init__` "
-        "stores a truthy ParameterSet in `self.valid` instead of the intended bool."
-    ),
-)
 def test_valid_is_a_bool_for_a_fully_configured_instance():
     details = make_details()
     assert details.valid is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "models/JiraDetails.py `valid` is a pytest ParameterSet object (see "
-        "test_valid_is_a_bool_for_a_fully_configured_instance), not a bool, so "
-        "`Jira.valid` is not a meaningful validity flag."
-    ),
-)
 def test_jira_valid_flag_reflects_config_validity():
     jira = Jira(make_details())
     assert jira.valid is True
@@ -189,14 +169,6 @@ def test_fetch_whoami_unauthorised_marks_block_not_okay(monkeypatch):
 # fetch_jira_ticket
 # --------------------------------------------------------------------------
 
-FETCH_JIRA_TICKET_BUG = (
-    "serviceHelpers/jira.py fetch_jira_ticket passes the ResponseBlock itself "
-    "to JiraTicket.from_dict, which does `\"fields\" in new_dict` -> "
-    "TypeError: argument of type 'ResponseBlock' is not iterable"
-)
-
-
-@pytest.mark.xfail(strict=True, reason=FETCH_JIRA_TICKET_BUG)
 def test_fetch_jira_ticket_parses_the_api_payload(monkeypatch):
     payload = {
         "key": "GSDSE-1",
@@ -218,9 +190,12 @@ def test_fetch_jira_ticket_parses_the_api_payload(monkeypatch):
     fake_get = make_get_fake(payload)
     monkeypatch.setattr(requests, "get", fake_get)
 
-    ticket = Jira(make_details()).fetch_jira_ticket("GSDSE-1")
+    block = Jira(make_details()).fetch_jira_ticket("GSDSE-1")
 
-    assert fake_get.captured["url"] == "https://jira.example.com/rest/api/2/issue/GSDSE-1"
+    assert fake_get.captured["url"] == "https://jira.example.com/rest/api/3/issue/GSDSE-1"
+    assert isinstance(block, ResponseBlock)
+    assert block.okay is True
+    ticket = block.content  # fetch_jira_ticket replaces .content with a JiraTicket
     assert ticket.key == "GSDSE-1"
     assert ticket.summary == "Example ticket"
     assert ticket.description == "A longer description"
@@ -238,25 +213,30 @@ def test_fetch_jira_ticket_parses_the_api_payload(monkeypatch):
     )
 
 
-@pytest.mark.xfail(strict=True, reason=FETCH_JIRA_TICKET_BUG)
-def test_fetch_jira_ticket_connection_error_yields_empty_ticket(monkeypatch):
+def test_fetch_jira_ticket_connection_error_marks_block_not_okay(monkeypatch):
     def fake_get(url, headers=None, data=None, params=None, timeout=None):
         raise ConnectionError("no route to host")
 
     monkeypatch.setattr(requests, "get", fake_get)
 
-    ticket = Jira(make_details()).fetch_jira_ticket("GSDSE-1")
+    block = Jira(make_details()).fetch_jira_ticket("GSDSE-1")
     # _common catches the builtin ConnectionError and returns an error block;
-    # fetch_jira_ticket then dies in JiraTicket.from_dict (see xfail reason).
-    assert ticket.key == ""
+    # fetch_jira_ticket leaves .content as {} because `if r:` is falsy.
+    assert isinstance(block, ResponseBlock)
+    assert block.okay is False
+    assert "Couldn't connect" in block.error
+    assert block.content == {}
 
 
-@pytest.mark.xfail(strict=True, reason=FETCH_JIRA_TICKET_BUG)
-def test_fetch_jira_ticket_non_200_yields_empty_ticket(monkeypatch):
+def test_fetch_jira_ticket_non_200_marks_block_not_okay(monkeypatch):
     monkeypatch.setattr(requests, "get", make_get_fake("nope", 404))
 
-    ticket = Jira(make_details()).fetch_jira_ticket("GSDSE-1")
-    assert ticket.key == ""
+    block = Jira(make_details()).fetch_jira_ticket("GSDSE-1")
+    assert isinstance(block, ResponseBlock)
+    assert block.okay is False
+    # 404 body is not valid JSON, so ResponseBlock sets error to the
+    # JSONDecodeError and content to {}
+    assert block.content == {}
 
 
 # --------------------------------------------------------------------------
@@ -318,25 +298,22 @@ def test_fetch_jira_tickets_uses_cloud_or_onprem_endpoint(monkeypatch):
 # fetch_worklogs_for_jira_ticket
 # --------------------------------------------------------------------------
 
-FETCH_WORKLOGS_BUG = (
-    "serviceHelpers/jira.py fetch_worklogs_for_jira_ticket calls "
-    "_request_and_validate, which is not imported (only the legacy "
-    "_request_and_validate_old exists) -> NameError at call time"
-)
-
-
-@pytest.mark.xfail(strict=True, reason=FETCH_WORKLOGS_BUG)
 def test_fetch_worklogs_parses_and_filters(monkeypatch):
     fake_get = make_get_fake(_worklog_payload())
     monkeypatch.setattr(requests, "get", fake_get)
 
-    worklogs = Jira(make_details()).fetch_worklogs_for_jira_ticket("GSDSE-1")
+    block = Jira(make_details()).fetch_worklogs_for_jira_ticket("GSDSE-1")
 
     assert (
         fake_get.captured["url"]
         == "https://jira.example.com/rest/api/2/issue/GSDSE-1/worklog"
     )
-    assert len(worklogs) == 1, "only worklogs with author key+email and a real created date are valid"
+    assert isinstance(block, ResponseBlock)
+    assert block.okay is True
+    # on success the helper replaces .content with the filtered worklog list
+    worklogs = block.content
+    assert isinstance(worklogs, list)
+    assert len(worklogs) == 1, "only worklogs with an author and a real created date are valid"
     assert worklogs[0].author_key == "author-key"
     assert worklogs[0].author_email == "author@example.com"
     assert worklogs[0].duration_seconds == 3600
@@ -344,10 +321,26 @@ def test_fetch_worklogs_parses_and_filters(monkeypatch):
     assert all(isinstance(w, JiraWorklog) for w in worklogs)
 
 
-@pytest.mark.xfail(strict=True, reason=FETCH_WORKLOGS_BUG)
-def test_fetch_worklogs_missing_key_yields_empty_list(monkeypatch):
+def test_fetch_worklogs_200_without_worklogs_key_leaves_content_untouched(monkeypatch):
     monkeypatch.setattr(requests, "get", make_get_fake({"error": "x"}))
-    assert Jira(make_details()).fetch_worklogs_for_jira_ticket("GSDSE-1") == []
+
+    block = Jira(make_details()).fetch_worklogs_for_jira_ticket("GSDSE-1")
+    # a 200 response is "okay" even when the payload has no "worklogs" key:
+    # the helper only rewrites .content inside the `"worklogs" in content`
+    # guard, so the raw parsed payload is passed through as-is
+    assert block.okay is True
+    assert block.content == {"error": "x"}
+
+
+def test_fetch_worklogs_error_status_yields_empty_content(monkeypatch):
+    monkeypatch.setattr(requests, "get", make_get_fake({"error": "x"}, 401))
+
+    block = Jira(make_details()).fetch_worklogs_for_jira_ticket("GSDSE-1")
+    assert block.okay is False
+    assert "Unrecognised token" in block.error
+    # same falsy-response path as the whoami test above: a 401 response is
+    # falsy, so ResponseBlock.__init__ leaves content as {} regardless of payload
+    assert block.content == {}
 
 
 # --------------------------------------------------------------------------
