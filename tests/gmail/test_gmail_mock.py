@@ -120,12 +120,7 @@ def test_load_pickled_credentials_raises_invalid_credentials_for_an_expired_toke
 
 
 def test_load_token_returns_the_loaded_credentials(tmp_path, real_credentials):
-    """load_token is documented to return a Credentials object.
-
-    Currently it calls load_pickled_credentials() and throws the result away,
-    so it always returns None and Gmail(token_file_path=...) is constructed
-    with credentials=None.
-    """
+    """load_token is documented to return a Credentials object."""
     token_path = tmp_path / "oauth_token.secret"
     save_token(real_credentials, str(token_path))
 
