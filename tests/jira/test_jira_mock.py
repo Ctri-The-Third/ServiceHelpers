@@ -7,9 +7,6 @@ the module boundary. Live coverage lives in tests/jira/test_jira_live.py and nee
 
 Run with:  pytest tests/jira/test_jira_mock.py -m "not live and not interactive"
 
-Known source defects are documented here as xfail(strict=True) tests; when a
-defect is fixed the XPASS fails loudly and the marker should be removed.
-
 Fakes must be real `requests.Response` instances: `ResponseBlock.__init__`
 gates on `isinstance(response_object, requests.Response)` and anything else
 takes the "Unknown error" branch. They must also accept the keyword
@@ -20,7 +17,6 @@ params=, timeout=.
 import json
 from datetime import datetime
 
-import pytest
 import requests
 
 from serviceHelpers._common import ResponseBlock
@@ -111,20 +107,11 @@ def test_from_dict_missing_keys_become_empty_strings():
     assert details.default_assignee == ""
 
 
-VALID_FLAG_BUG = (
-    "models/JiraDetails.py decorates `valid` with pytest's `param`, so "
-    "`JiraDetails.valid` is a ParameterSet object, not a bool, and `Jira.valid` "
-    "is not a meaningful validity flag (issue #4)"
-)
-
-
-@pytest.mark.xfail(strict=True, reason=VALID_FLAG_BUG)
 def test_valid_is_a_bool_for_a_fully_configured_instance():
     details = make_details()
     assert details.valid is True
 
 
-@pytest.mark.xfail(strict=True, reason=VALID_FLAG_BUG)
 def test_jira_valid_flag_reflects_config_validity():
     jira = Jira(make_details())
     assert jira.valid is True
