@@ -2,9 +2,8 @@ from serviceHelpers.models import ZendeskOrg, ZendeskTicket, ZendeskUser, Zendes
 from serviceHelpers.models import hueBulb
 from serviceHelpers.models import JiraTicket, JiraDetails
 
-__version__ = "4.1.2"
+__version__ = "5.0.0"
 
 from dotenv import load_dotenv
 load_dotenv()
 
-print("Init successful!")

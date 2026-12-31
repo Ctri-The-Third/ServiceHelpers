@@ -1,8 +1,6 @@
 requests
 google-api-python-client
 google-auth-oauthlib
-pytz
-six
 build
 wheel
 python-dotenv

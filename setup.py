@@ -19,9 +19,9 @@ setup(
     author_email="python_packages@ctri.co.uk",
     license="GPL-3.0",
     classifiers=["Programming Language :: Python :: 3.9"],
-    package_dir={"models": r"models"},
+    package_dir={"serviceHelpers/models": r"models"},
     packages=packages,
     include_package_data=True,
     install_requires=["requests",
-                      "google-api-python-client", "google-auth-oauthlib"],
+                      "google-api-python-client", "google-auth-oauthlib","python-dotenv","pytest"],
 )
