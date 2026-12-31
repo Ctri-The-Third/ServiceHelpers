@@ -215,11 +215,11 @@ def make_new_token_from_refresh_bits(
     token_uri: str = "https://oauth2.googleapis.com/token",
 ) -> Credentials:
     "builds new token and dumps it to file, then returns"
-    if isinstance(client_secret, str):
+    
+    if isinstance(client_secret, dict):
+        client_secrets_str = json.dumps(client_secret)  
+    else:
         client_secrets_str = client_secret
-    elif isinstance(client_secret, dict):
-        client_secrets_str = json.dumps(client_secret)
-
     creds = Credentials(
         "token",
         refresh_token,
