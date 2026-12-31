@@ -136,6 +136,7 @@ def load_pickled_credentials(file_path=None) -> Credentials:
 def make_new_credentials(
     client_secrets_str: str, redirect_uri="https://127.0.0.1/"
 ) -> Credentials:
+    client_secrets_json = {} 
     if isinstance(client_secrets_str, str):
         try:
             client_secrets_json = json.loads(client_secrets_str)
