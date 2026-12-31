@@ -1,0 +1,68 @@
+# Test suite across all supported Python versions
+name: PyTest all supported builds
+
+env:
+  ZENDESK_KEY: ${{ secrets.ZENDESK_KEY }}
+  ZENDESK_HOST: ${{ secrets.ZENDESK_HOST }}
+  FRESHDESK_KEY: ${{ secrets.FRESHDESK_KEY }}
+  FRESHDESK_HOST: ${{ secrets.FRESHDESK_HOST }}
+  TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+  JIRA_HOST_1: ${{ secrets.JIRA_HOST_1 }}
+  JIRA_KEY_1: ${{ secrets.JIRA_KEY_1 }}
+  SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
+  SLACK_TOKEN_TEST: ${{ secrets.SLACK_TOKEN_TEST }}
+  TRELLO_KEY: ${{ secrets.TRELLO_KEY }}
+  TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+  GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN_TEST }}
+  GMAIL_SECRET_JSON: ${{ secrets.GMAIL_SECRET_JSON }}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: nodeS
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 pytest
+          pip install -r requirements.txt
+
+      - name: Test with pytest
+        run: pytest -vv -m "not interactive"
+
+  horoscope:
+    name: horoscope
+    runs-on: nodeS
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - id: oracle
+        uses: Ctri/deployscope@main
+        with:
+          defy-fate: 'true'
+          comment: 'false'
+      - name: Verdict
+        run: |
+          echo "verdict=${{ steps.oracle.outputs.verdict }}"
+          echo "score=${{ steps.oracle.outputs.score }}"
+          echo "cards=${{ steps.oracle.outputs.cards }}"
+          echo "hexagram=${{ steps.oracle.outputs.hexagram }}"
+          echo "mercury-retrograde=${{ steps.oracle.outputs['mercury-retrograde'] }}"
+          echo "moon-phase=${{ steps.oracle.outputs['moon-phase'] }}"
+          echo "moon-void=${{ steps.oracle.outputs['moon-void'] }}"

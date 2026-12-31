@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy: 
       matrix:
-        python-version: ["3.8","3.9","3.10","3.11","3.12","3.13"]
+        python-version: ["3.10","3.11","3.12","3.13"]
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
@@ -51,6 +51,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install flake8 pytest
           pip install -r requirements.txt
+      - name: Provide OS-release metadata for setup-python
+        run: | 
+          if [ ! -e /etc/lsb-release]; then
+            { echo DISTRIB_ID=Ubunutu; echo DISTRIB_RELEASE=22.04; echo DISTRIB_CODENAME=jammy; } \
+              > /etc/lsb-release 2>/dev/null || sudo tee /etc/lsb-release >/dev/null
+          fi
       # Runs a set of commands using the runners shell
       - name: Test with pytest
         run: pytest -vv -m "not interactive"
