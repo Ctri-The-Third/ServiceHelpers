@@ -14,8 +14,9 @@ May it be of use to you!
 
 Tested on Python 3.8 through 3.13.
 
-One thing to know up front: the package is called **`hex-helpers`**, but you import it as
-**`serviceHelpers`**. The two names are not the same, and that trips everyone up the first time.
+One thing to know up front: you install **`CtrisServiceHelpers`**, but you import **`serviceHelpers`**.
+The two names are not the same, and that trips everyone up the first time. PyPI also folds names to
+lowercase, so the project page reads `ctrisservicehelpers` — that's the same package.
 
 ### From git
 
@@ -26,7 +27,7 @@ pip install git+https://git.i.ctri.co.uk/Ctri/ServiceHelpers.git
 ### From a downloaded release
 
 ```
-pip install hex_helpers-4.2.0.tar.gz
+pip install ctrisservicehelpers-4.2.0.tar.gz
 ```
 
 ### Check it worked
