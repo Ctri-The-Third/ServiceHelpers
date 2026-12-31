@@ -51,12 +51,13 @@ FETCH_WORKLOGS_BUG = (
 )
 
 
-@pytest.mark.xfail(strict=True, reason=FETCH_JIRA_TICKET_BUG)
 def test_fetch_jira_ticket_live(jira_client, jira_env_or_skip):
     if not jira_env_or_skip.test_ticket_key:
         pytest.skip("JIRA_TEST_TICKET_KEY not set")
     ticket_key = jira_env_or_skip.test_ticket_key
-    ticket = jira_client.fetch_jira_ticket(ticket_key)
+    response = jira_client.fetch_jira_ticket(ticket_key)
+    assert response 
+    ticket = response.content
     assert ticket.key == ticket_key, (
         f"live fetch of {ticket_key} returned an empty ticket — check "
         "JIRA_HOST_1/JIRA_KEY_1 and whether the /rest/api/2 endpoints still exist"
@@ -71,15 +72,19 @@ def test_fetch_jira_tickets_live(jira_client, jira_env_or_skip):
     assert jira_env_or_skip.test_ticket_key in tickets
 
 
-@pytest.mark.xfail(strict=True, reason=FETCH_WORKLOGS_BUG)
-def test_fetch_worklogs_live(jira_client, jira_env_or_skip):
+def test_fetch_worklogs_live(jira_client:Jira, jira_env_or_skip):
     if not jira_env_or_skip.test_worklog_ticket_key:
         pytest.skip("JIRA_TEST_WORKLOG_TICKET_KEY not set")
-    worklogs = jira_client.fetch_worklogs_for_jira_ticket(
+    response = jira_client.fetch_worklogs_for_jira_ticket(
         jira_env_or_skip.test_worklog_ticket_key
     )
+    assert response 
+    
+    worklogs = response.content
     assert isinstance(worklogs, list)
+    assert worklogs
     # A ticket that was never worked legitimately has an empty list, so only
     # assert the type and validity of whatever came back.
+    
     for worklog in worklogs:
         assert worklog.is_valid

@@ -16,7 +16,7 @@ class JiraWorklog:
 
     def from_json(self, json_dict: dict):
         "takes the JSON returned from the rest API and extracts appropriate properties"
-        print(json_dict)
+        #print(json_dict)
 
         try:
             self.created = datetime.strptime(json_dict.get("created"), TIMESTAMP_FORMAT)
@@ -46,7 +46,10 @@ class JiraWorklog:
         self.author_key = (
             author_deets.get("key") if "key" in author_deets else self.author_key
         )
-
+        self.author_key = (
+            author_deets.get("accountId") if "accountId" in author_deets else self.author_key
+        )
+                
         return self
 
     @property

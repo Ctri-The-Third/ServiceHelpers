@@ -106,7 +106,10 @@ def test_make_new_token_reads_a_secrets_file_from_disk(secret_json_file):
 @pytest.mark.interactive
 def test_make_credentials_from_secret_json(env):
     """The paste-the-URL flow: spins up a local server and waits for the code."""
-    assert make_new_credentials(env.secret_json) is not None
+    creds =  make_new_credentials(env.secret_json) 
+    assert creds 
+    assert creds.valid
+
 
 
 # --- live API round trip ---------------------------------------------------
@@ -157,9 +160,7 @@ def test_a_saved_token_can_be_read_back(tmp_path, credentials):
     assert reloaded.valid
 
 
-@pytest.mark.xfail(
-    strict=True, reason="load_token() discards the credentials it loads"
-)
+
 def test_load_token_returns_the_saved_credentials(tmp_path, credentials):
     """load_token is annotated `-> Credentials` but has no return statement."""
     token_path = tmp_path / "live_oauth_token.secret"

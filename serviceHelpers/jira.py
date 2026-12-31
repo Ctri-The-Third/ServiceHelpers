@@ -38,12 +38,13 @@ class Jira:
         return results
 
 
-    def fetch_jira_ticket(self, key: str) -> JiraTicket:
+    def fetch_jira_ticket(self, key: str) -> ResponseBlock:
         "Takes a jira key or ID and gets the returned issue"
-        url = f"https://{self.host}/rest/api/2/issue/{key}"
-        results = _get_and_validate(url, self.headers)
-        ticket = JiraTicket().from_dict(results)
-        return ticket
+        url = f"https://{self.host}/rest/api/3/issue/{key}"
+        r = _get_and_validate(url, self.headers)
+        if r:
+            r.content = JiraTicket().from_dict(r.content)
+        return r
 
     def fetch_jira_tickets(self, jql, fields: list = []) -> dict:
         "takes a JQL string, encodes it, send its to Jira, and returns a dict of tickets, with the ticket ID (PRJ-123) as the dict key"
@@ -78,19 +79,22 @@ class Jira:
             # print(json.dumps(ticket,indent=2))
         return tickets_dict
 
-    def fetch_worklogs_for_jira_ticket(self, ticket_key: str) -> list:
+    def fetch_worklogs_for_jira_ticket(self, ticket_key: str) -> ResponseBlock:
         "takes a ticket key and returns the worklogs for it"
 
         url = f"https://{self.host}/rest/api/2/issue/{ticket_key}/worklog"
-        results = _request_and_validate(url, self.headers)
+        results = _get_and_validate(url, self.headers)
+        
         worklogs = []
-        if "worklogs" in results:
-            for worklog in results["worklogs"]:
+        if results and "worklogs" in results.content:
+            for worklog in results.content["worklogs"]:
                 parsed_worklog = JiraWorklog().from_json(worklog)
                 if parsed_worklog.is_valid:
                     worklogs.append(parsed_worklog)
-
-        return worklogs
+                else:
+                    self.logger.warning("Discarded invalid worklog for %s", ticket_key)
+            results.content = worklogs 
+        return results
 
 
 def _request_and_validate_old(url, headers, body=None) -> dict:
