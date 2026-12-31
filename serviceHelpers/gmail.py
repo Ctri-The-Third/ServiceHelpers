@@ -24,7 +24,7 @@ class Gmail:
         `friendly_name` (str): A friendly name for the user
         `token` (google.oauth2.credentials.Credentials): A valid token object
         `token_file_path` (str): The path to the token file to load. If not provided, the token object must be provided.
-        `refresh_token` (str): OAuth2 refresh token to create credentials from
+        `g` (str): OAuth2 refresh token to create credentials from
         `client_id` (str): OAuth2 client ID (required if using refresh_token)
         `client_secret` (str): OAuth2 client secret (required if using refresh_token)"""
 
@@ -220,6 +220,7 @@ def make_new_token_from_refresh_bits(
         client_secrets_str = json.dumps(client_secret)  
     else:
         client_secrets_str = client_secret
+
     creds = Credentials(
         "token",
         refresh_token,

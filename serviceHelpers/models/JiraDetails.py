@@ -22,7 +22,7 @@ class JiraDetails:
 
         return self
 
-    @param
+    @property
     def valid(self):
         """self checking of the parameters."""
         valid = True
