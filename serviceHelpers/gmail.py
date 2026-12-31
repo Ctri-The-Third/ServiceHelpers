@@ -186,10 +186,10 @@ def make_new_credentials_by_paste(
 def make_new_token(
     client_secrets_file: str, redirect_uri="https://127.0.0.1/"
 ) -> Credentials:
-    "builds new token and dumps it to file, then returns. Attempts to fetch from `GmailClientSecret` env var first."
+    "builds new token and dumps it to file, then returns. Attempts to fetch from `GMAIL_CLIENT_SECRET` env var first."
     client_secrets_str = None 
     try: 
-        secrets = os.environ.get("GmailClientSecret", None)
+        secrets = os.environ.get("GMAIL_CLIENT_SECRET", None)
         if secrets and isinstance(secrets,str):
             client_secrets_str = secrets
     except:
