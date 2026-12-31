@@ -61,7 +61,7 @@ STRIKE = "\033[9m"
 
 
 def _request_and_validate(
-    url, method, headers=None, params=None, body=None, retry=0
+    url, method, headers=None, params=None, body=None, retry=0, timeout=10
 ) -> "ResponseBlock":
     """Make an HTTP request and return a ResponseBlock.
 
@@ -77,7 +77,7 @@ def _request_and_validate(
         ResponseBlock — check .okay/.error before using .content
     """
     try:
-        result = method(url=url, headers=headers, data=body, params=params, timeout=10)
+        result = method(url=url, headers=headers, data=body, params=params, timeout=timeout)
     except ConnectionError as e:
         response = ResponseBlock()
         response.error = f"Couldn't connect to {url} - {e}"
@@ -125,34 +125,34 @@ def _request_and_validate(
 
 
 def _get_and_validate(
-    url, headers=None, params=None, body=None, retry=0
+    url, headers=None, params=None, body=None, retry=0, timeout=10
 ) -> "ResponseBlock":
     return _request_and_validate(
-        url, requests.get, headers=headers, params=params, body=body, retry=retry
+        url, requests.get, headers=headers, params=params, body=body, retry=retry, timeout=timeout
     )
 
 
 def _post_and_validate(
-    url, headers=None, params=None, body=None, retry=0
+    url, headers=None, params=None, body=None, retry=0, timeout=10
 ) -> "ResponseBlock":
     return _request_and_validate(
-        url, requests.post, headers=headers, params=params, body=body, retry=retry
+        url, requests.post, headers=headers, params=params, body=body, retry=retry, timeout=timeout
     )
 
 
 def _put_and_validate(
-    url, headers=None, params=None, body=None, retry=0
+    url, headers=None, params=None, body=None, retry=0, timeout=10
 ) -> "ResponseBlock":
     return _request_and_validate(
-        url, requests.put, headers=headers, params=params, body=body, retry=retry
+        url, requests.put, headers=headers, params=params, body=body, retry=retry, timeout=timeout
     )
 
 
 def _delete_and_validate(
-    url, headers=None, params=None, body=None, retry=0
+    url, headers=None, params=None, body=None, retry=0, timeout=10
 ) -> "ResponseBlock":
     return _request_and_validate(
-        url, requests.delete, headers=headers, params=params, body=body, retry=retry
+        url, requests.delete, headers=headers, params=params, body=body, retry=retry, timeout=timeout
     )
 
 
