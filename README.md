@@ -14,4 +14,4 @@ May it be of use to you!
 # Installation
 Download the latest release
 
-> `pip install hex-helpers --no-index --find-links file://"hex-helpers-1.1.0.tar.gz"`
+> `pip install hex-helpers --no-index --find-links file://"hex_helpers-4.2.0.tar.gz"`
